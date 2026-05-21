@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Gerenciador de Ativos</title>
+    <style>
+        body {
+            font-family: sans-serif; 
+            max-width: 90vw; 
+            margin: 20px auto; 
+            padding: 20px; 
+            line-height: 1.6; }
+
+        main {
+            display: grid;
+            grid-template-columns: 1fr 3fr;
+            background: #fff; 
+            padding: 20px; 
+            border-radius: 8px; 
+            box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+
+        .card {
+            border: 1px solid #ccc; 
+            background-color: #fff;
+            padding: 15px;  
+            border-radius: 8px; 
+            display: flex;
+            flex-direction: column; 
+            justify-content: space-between; 
+            align-items: center; }
+
+        input { 
+            padding: 8px; 
+            margin: 5px 0; 
+            width: 100%; 
+            box-sizing: border-box; }
+
+        button { 
+            padding: 10px 15px; 
+            cursor: pointer; 
+            background: #007bff; 
+            color: white; 
+            border: none; 
+            border-radius: 4px; }
+
+        button.delete { 
+            background: #dc3545; }
+
+
+        .form-group { 
+            background: #f4f4f4; 
+            padding: 20px; 
+            border-radius: 8px; }
+
+        .lista-ativos { 
+            background: #f4f4f4; 
+            padding: 20px; 
+            border-radius: 8px; 
+            margin-left: 20px; }
+
+        #listaAtivos { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr 1fr; 
+            gap: 10px; }
+        
+
+    </style>
+</head>
+<body>
+
+    <h1>Controle de Ativos</h1>
+
+    <main>
+
+        <div class="form-group">
+            <h3>Cadastrar Novo Ativo</h3>
+            <input type="text" id="nome" placeholder="Nome do Ativo">
+            <input type="textarea" id="descricao" row="3" placeholder="Descrição">
+            <input type="number" id="valor" placeholder="Valor (R$)">
+            <button onclick="cadastrarAtivo()">Salvar Ativo</button>
+        </div>
+
+        <div class="lista-ativos">
+            <div style="display: flex; gap: 2rem; align-items: center;">
+                <h3>Todos os Ativos</h3>
+            </div>
+            
+            <div id="listaAtivos" style="margin-top: 20px;"></div>
+        </div>
+    </main>
+
+
+
+    <script>
+        const API_URL = 'http://localhost:3000/ativos';
+
+        async function listarAtivos() {
+            const res = await fetch(API_URL);
+            const ativos = await res.json();
+            const container = document.getElementById('listaAtivos');
+            container.innerHTML = '';
+
+            ativos.forEach(ativo => {
+                container.innerHTML += `
+                    <div class="card">
+                        <div>
+                            <strong>${ativo.nome}</strong>
+                            (${ativo.id.split('-')[0]})
+                        </div>
+                        <div>
+                            <small>${ativo.descricao || 'Nenhuma descrição'}</small>
+                            <p>R$ ${ativo.valor.toFixed(2)}</p>
+                        </div>
+                        <div>
+                            <button onclick="editarAtivo('${ativo.id}')">Editar</button>
+                            <button class="delete" onclick="deletarAtivo('${ativo.id}')">Excluir</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        async function cadastrarAtivo() {
+            const data = {
+                nome: document.getElementById('nome').value,
+                descricao: document.getElementById('descricao').value,
+                valor: document.getElementById('valor').value
+            };
+
+            await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            alert('Ativo cadastrado!');
+            
+            listarAtivos();
+            
+        }
+
+        async function editarAtivo(id) {
+            alert('Ainda nao fiz essa desgraça');
+
+        }
+
+
+        async function deletarAtivo(id) {
+            if (confirm('Deseja mesmo excluir?')) {
+                await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+                listarAtivos();
+            }
+        }
+
+        listarAtivos();
+
+    </script>
+</body>
+</html>
